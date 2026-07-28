@@ -1,7 +1,12 @@
 # Plataforma de curso en video — Maternidad en Movimiento
 
 **Fecha:** 2026-07-28
-**Estado:** completo (secciones 1–6), autorevisado, pendiente de implementación
+**Estado:** implementado en `feature/curso-video`. Ver "Correcciones durante la
+implementación" al final de cada sección afectada — Next.js 16 y Clerk v7 son
+posteriores al corte de entrenamiento, así que varias decisiones originales del spec
+resultaron incorrectas contra las versiones reales instaladas y se corrigieron con
+verificación directa (docs empaquetados en `node_modules`, páginas oficiales, y pruebas
+en el navegador), no de memoria.
 
 ## Contexto
 
@@ -33,13 +38,36 @@ panel mínimo de administración.
 | Framework | Next.js (App Router) + TypeScript, reemplazando el sitio estático en la misma carpeta y repo |
 | Hosting | Vercel; se migra el dominio `curso.maitenmovimiento.cl` desde Netlify |
 | Landing `/` | HTML actual portado a componentes React, sin cambios visuales |
-| Autenticación | Clerk. Rutas protegidas: `/dashboard/*`, `/curso/*`, `/admin`. Públicas: `/`, `/sign-in`, `/sign-up` |
+| Autenticación | Clerk. Protegidas: `/dashboard/*`, `/curso/*`, `/admin`. Públicas: `/`, `/sign-in`, `/sign-up` |
 | Base de datos | Supabase Postgres, acceso exclusivamente server-side |
 | Video | Bunny Stream, servido mediante URLs firmadas de vida corta (4h) generadas server-side dentro del propio Server Component de `/curso/[slug]` — sin endpoint API dedicado (ver sección 3.1) |
 | Catálogo | Un solo curso activo; el esquema admite varios sin cambios estructurales |
 | Admin | Puerta simple por variable de entorno `ADMIN_EMAIL`, sin tabla de roles |
 
 Todo el trabajo ocurre en la rama `feature/curso-video`, con commits por bloque funcional.
+
+### Correcciones durante la implementación
+
+- **"Rutas protegidas" no significa middleware.** El plan original asumía proteger
+  `/dashboard/*`, `/curso/*` y `/admin` centralizadamente en el middleware de Clerk.
+  Next.js 16 renombró `middleware.ts` a `proxy.ts` (mismo propósito), y Clerk
+  **deprecó** `createRouteMatcher()`/proteger rutas ahí — su guía actual pide checks
+  "resource-based": cada layout/page verifica `auth()` por su cuenta, lo más cerca
+  posible del dato que protege (`requireIdentity()` en cada página de alumno,
+  `isCurrentUserAdmin()` en `/admin`). `src/proxy.ts` solo habilita el contexto de auth
+  en cada request; no bloquea nada por sí mismo.
+- **Un layout no protege a su page hija de forma confiable.** Next puede ejecutar el
+  data-fetching de una page en paralelo con el de su layout padre — se confirmó en
+  vivo: `/admin` devolvía el 404 correcto, pero el log del servidor mostraba que
+  `AdminPage` había llegado a llamar a Supabase antes de que el layout resolviera. Por
+  eso `isCurrentUserAdmin()` se repite al inicio de `app/admin/page.tsx`, no solo en su
+  layout — el mismo principio que ya aplicaba a los Server Actions (sección 5.4).
+- **`auth().redirectToSignIn()` no usa nuestras páginas por defecto.** Sin
+  `NEXT_PUBLIC_CLERK_SIGN_IN_URL`/`SIGN_UP_URL`/`AFTER_SIGN_IN_URL`/`AFTER_SIGN_UP_URL`
+  configuradas, redirige al portal alojado de Clerk (`*.accounts.dev`) en vez de a
+  `/sign-in` y `/sign-up`. Ese helper solo puede resolver esas rutas vía variables de
+  entorno — no hay prop equivalente en `ClerkProvider` para el lado servidor. Se
+  agregaron a `.env.example` con sus valores reales (no son secretos).
 
 ---
 
@@ -450,9 +478,13 @@ autónoma de lo que requiere que el usuario provea credenciales:
 - `resolveLessonForViewer`: los tres casos (`ok` / `locked` / `not_found`) contra un cliente
   Supabase fake, incluyendo el caso "curso existe pero el enrollment está `revoked`" y
   "existe pero `access_expires_at` ya pasó".
-- Construcción del token: `SHA256_HEX(key + videoId + expiration)` contra vectores conocidos
-  (el ejemplo de la documentación oficial de Bunny, sección 3.0), para detectar cualquier
-  desvío del algoritmo.
+- Construcción del token: `SHA256_HEX(key + videoId + expiration)` contra un vector
+  autocomputado con `node:crypto` en el propio test (no contra el ejemplo trabajado de
+  la documentación de Bunny — un intento previo de citarlo resultó tener una clave de
+  ejemplo no verificable, aparentemente introducida por el resumen automático de una
+  herramienta de fetch, no por la documentación real; se descartó como fuente de
+  verdad). El test protege el orden de concatenación y la longitud del hash, que sí se
+  verificaron contra el texto crudo de la página oficial (sección 3.0).
 - `ensureProfile`: los tres caminos de reconciliación (existe por `clerk_user_id`, existe
   sólo por `email`, no existe ninguno) contra un fake que simula las respuestas de
   Postgres, incluyendo la carrera resuelta por `on conflict`.
