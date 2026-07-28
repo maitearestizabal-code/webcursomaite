@@ -1,7 +1,7 @@
 import 'server-only'
 import type { SupabaseClient, PostgrestError } from '@supabase/supabase-js'
 import { getSupabaseServerClient } from '@/lib/supabase/server'
-import type { Enrollment, Profile } from '@/lib/supabase/types'
+import type { Course, Enrollment, Profile } from '@/lib/supabase/types'
 
 export interface EnrollmentWithProfile extends Enrollment {
   profile: Pick<Profile, 'email' | 'full_name'>
@@ -22,6 +22,7 @@ function isUniqueViolation(error: PostgrestError): boolean {
 
 export interface EnrollmentsRepo {
   listForCourse(courseId: string): Promise<EnrollmentWithProfile[]>
+  listActiveCoursesForProfile(profileId: string): Promise<Course[]>
   grantAccess(input: GrantAccessInput): Promise<Enrollment>
   revokeAccess(enrollmentId: string): Promise<Enrollment>
   reactivateAccess(enrollmentId: string): Promise<Enrollment>
@@ -45,6 +46,19 @@ export function createEnrollmentsRepo(
         }
         return { ...enrollment, profile: profiles }
       })
+    },
+
+    async listActiveCoursesForProfile(profileId) {
+      const nowIso = new Date().toISOString()
+      const { data, error } = await supabase
+        .from('enrollments')
+        .select('courses!inner(*)')
+        .eq('profile_id', profileId)
+        .eq('status', 'active')
+        .or(`access_expires_at.is.null,access_expires_at.gt.${nowIso}`)
+      if (error) throw error
+
+      return (data ?? []).map((row) => (row as unknown as { courses: Course }).courses)
     },
 
     async grantAccess({ profileId, courseId, accessExpiresAt, grantedBy }) {
