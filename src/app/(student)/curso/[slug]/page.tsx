@@ -1,9 +1,12 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireIdentity } from '@/lib/require-identity'
+import { ensureProfile } from '@/lib/ensure-profile'
 import { createCourseRepo } from '@/lib/repositories/course-repo'
+import { createLessonProgressRepo } from '@/lib/repositories/lesson-progress-repo'
 import { resolveLessonForViewer } from '@/lib/resolve-lesson-for-viewer'
 import { VideoPlayer } from '@/components/student/video-player'
+import { LessonCompleteButton } from '@/components/student/lesson-complete-button'
 
 interface CursoPageProps {
   params: Promise<{ slug: string }>
@@ -34,10 +37,35 @@ export default async function CursoPage({ params, searchParams }: CursoPageProps
     ? await resolveLessonForViewer(identity, selectedLessonId)
     : null
 
+  // Progreso (spec de diseño, seccion 2): solo tiene sentido calcularlo si
+  // hay acceso — sin acceso ninguna leccion es reproducible, asi que ninguna
+  // puede estar "completada" todavia.
+  const completedLessonIds = hasAccess
+    ? await (async () => {
+        const profile = await ensureProfile(identity)
+        return createLessonProgressRepo().listCompletedLessonIds(
+          profile.id,
+          allLessons.map((lesson) => lesson.id)
+        )
+      })()
+    : new Set<string>()
+  const completedCount = allLessons.filter((lesson) => completedLessonIds.has(lesson.id)).length
+  const progressPercent = allLessons.length > 0 ? Math.round((completedCount / allLessons.length) * 100) : 0
+
   return (
     <div className="course-layout">
       <aside className="course-sidebar">
         <h2>{course.title}</h2>
+        {hasAccess && allLessons.length > 0 && (
+          <div className="course-progress">
+            <div className="course-progress-bar">
+              <div className="course-progress-fill" style={{ width: `${progressPercent}%` }} />
+            </div>
+            <span className="course-progress-label">
+              {completedCount}/{allLessons.length} lecciones completadas
+            </span>
+          </div>
+        )}
         {modules.map((mod) => (
           <div className="module-group" key={mod.id}>
             <h3>{mod.title}</h3>
@@ -52,12 +80,14 @@ export default async function CursoPage({ params, searchParams }: CursoPageProps
                   )
                 }
                 const isSelected = lesson.id === selectedLessonId
+                const isCompleted = completedLessonIds.has(lesson.id)
                 return (
                   <li key={lesson.id}>
                     <Link
                       href={`/curso/${slug}?leccion=${lesson.id}`}
                       className={isSelected ? 'lesson-link active' : 'lesson-link'}
                     >
+                      {isCompleted && <CheckIcon />}
                       {lesson.title}
                     </Link>
                   </li>
@@ -70,7 +100,14 @@ export default async function CursoPage({ params, searchParams }: CursoPageProps
 
       <div className="course-content">
         {videoResult?.kind === 'ok' && selectedLesson && (
-          <VideoPlayer embedUrl={videoResult.embedUrl} title={selectedLesson.title} />
+          <>
+            <VideoPlayer embedUrl={videoResult.embedUrl} title={selectedLesson.title} />
+            <LessonCompleteButton
+              lessonId={selectedLesson.id}
+              courseSlug={slug}
+              isCompleted={completedLessonIds.has(selectedLesson.id)}
+            />
+          </>
         )}
 
         {(!hasAccess || videoResult?.kind === 'locked') && (
@@ -109,6 +146,24 @@ function LockIcon({ size = 18 }: { size?: number }) {
     >
       <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
       <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="var(--green)"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="lesson-check-icon"
+    >
+      <path d="M20 6 9 17l-5-5" />
     </svg>
   )
 }

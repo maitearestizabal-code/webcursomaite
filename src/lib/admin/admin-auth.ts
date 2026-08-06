@@ -1,5 +1,6 @@
 import 'server-only'
 import { currentUser } from '@clerk/nextjs/server'
+import { resolveVerifiedEmail } from '@/lib/clerk-identity'
 
 export interface AdminIdentity {
   email: string | undefined
@@ -18,7 +19,7 @@ export function matchesAdminEmail({ email, adminEmail }: AdminIdentity): boolean
 
 export async function isCurrentUserAdmin(): Promise<boolean> {
   const user = await currentUser()
-  const email = user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses[0]?.emailAddress
+  const email = resolveVerifiedEmail(user)
   return matchesAdminEmail({ email, adminEmail: process.env.ADMIN_EMAIL })
 }
 

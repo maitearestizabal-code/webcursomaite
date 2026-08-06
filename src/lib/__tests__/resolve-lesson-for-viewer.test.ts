@@ -8,6 +8,9 @@ const IDENTITY = { clerkUserId: 'user_1', email: 'alumna@example.com', fullName:
 
 function fakeProfilesRepo(existing: Profile): ProfilesRepo {
   return {
+    async findById() {
+      return existing
+    },
     async findByClerkUserId() {
       return existing
     },
@@ -18,6 +21,9 @@ function fakeProfilesRepo(existing: Profile): ProfilesRepo {
       throw new Error('no deberia insertar: el perfil ya existe en este test')
     },
     async updateProfile() {
+      return existing
+    },
+    async findOrCreateByEmail() {
       return existing
     },
   }
@@ -39,6 +45,27 @@ function fakeCourseRepo(overrides: Partial<CourseRepo>): CourseRepo {
     },
     async listCourses() {
       return []
+    },
+    async createCourse() {
+      throw new Error('no usado en estos tests')
+    },
+    async createModule() {
+      throw new Error('no usado en estos tests')
+    },
+    async createLesson() {
+      throw new Error('no usado en estos tests')
+    },
+    async deleteLesson() {
+      throw new Error('no usado en estos tests')
+    },
+    async deleteModule() {
+      throw new Error('no usado en estos tests')
+    },
+    async nextModuleOrderIndex() {
+      throw new Error('no usado en estos tests')
+    },
+    async nextLessonOrderIndex() {
+      throw new Error('no usado en estos tests')
     },
     ...overrides,
   }

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { createCourseRepo } from '@/lib/repositories/course-repo'
 import { createEnrollmentsRepo } from '@/lib/repositories/enrollments-repo'
 import { grantAccessAction, setEnrollmentStatusAction } from '@/lib/admin/actions'
-import { ActionForm } from '@/components/admin/action-form'
+import { ActionForm } from '@/components/action-form'
 import { isCurrentUserAdmin } from '@/lib/admin/admin-auth'
 
 export default async function AdminPage() {

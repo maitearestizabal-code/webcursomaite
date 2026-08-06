@@ -14,6 +14,9 @@ function createFakeRepo(seed: Profile[] = []): ProfilesRepo {
   const rows = [...seed]
 
   return {
+    async findById(id) {
+      return rows.find((r) => r.id === id) ?? null
+    },
     async findByClerkUserId(clerkUserId) {
       return rows.find((r) => r.clerk_user_id === clerkUserId) ?? null
     },
@@ -46,6 +49,20 @@ function createFakeRepo(seed: Profile[] = []): ProfilesRepo {
         return { conflict: true }
       }
       Object.assign(row, changes)
+      return row
+    },
+    async findOrCreateByEmail(email) {
+      const existing = rows.find((r) => r.email === email)
+      if (existing) return existing
+      const row: Profile = {
+        id: String(nextId++),
+        clerk_user_id: null,
+        email,
+        full_name: null,
+        created_at: new Date(0).toISOString(),
+        updated_at: new Date(0).toISOString(),
+      }
+      rows.push(row)
       return row
     },
   }

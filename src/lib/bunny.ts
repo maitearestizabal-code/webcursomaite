@@ -65,3 +65,89 @@ export function getBunnyEnv(): BunnyEnv {
 
   return { libraryId, tokenAuthKey }
 }
+
+export interface BunnyUploadEnv {
+  libraryId: string
+  apiKey: string
+}
+
+export function getBunnyUploadEnv(): BunnyUploadEnv {
+  const libraryId = process.env.BUNNY_STREAM_LIBRARY_ID
+  const apiKey = process.env.BUNNY_STREAM_API_KEY
+
+  if (!libraryId || !apiKey) {
+    throw new Error(
+      'Faltan BUNNY_STREAM_LIBRARY_ID o BUNNY_STREAM_API_KEY. Revisa .env.example.'
+    )
+  }
+
+  return { libraryId, apiKey }
+}
+
+const ONE_HOUR_IN_SECONDS = 60 * 60
+const UPLOAD_AUTHORIZATION_TTL_SECONDS = 24 * ONE_HOUR_IN_SECONDS
+
+/**
+ * Firma una autorizacion de subida TUS (protocolo resumible de Bunny Stream,
+ * https://docs.bunny.net/stream/tus-resumable-uploads). Algoritmo documentado:
+ *   SHA256_HEX(library_id + api_key + expiration_time + video_id)
+ * Se firma server-side para nunca exponer BUNNY_STREAM_API_KEY al navegador —
+ * la firma resultante es de un solo uso (atada a un videoId) y vence en 24h,
+ * asi que exponerla no filtra la API key real.
+ */
+export function signBunnyUploadAuthorization(
+  libraryId: string,
+  apiKey: string,
+  videoId: string,
+  expirationTimeUnixSeconds: number
+): string {
+  return createHash('sha256')
+    .update(libraryId + apiKey + String(expirationTimeUnixSeconds) + videoId)
+    .digest('hex')
+}
+
+export interface BunnyUploadAuthorization {
+  videoId: string
+  libraryId: string
+  expirationTime: number
+  signature: string
+}
+
+/**
+ * Crea el objeto de video en Bunny (paso 1 de TUS) y firma la autorizacion de
+ * subida (paso 2). El navegador usa el resultado para subir el archivo
+ * directo a Bunny via tus-js-client, sin que el archivo pase por nuestro
+ * servidor — evita el limite de duracion de las funciones serverless de
+ * Vercel, que cortaria una subida de video real.
+ */
+export async function createBunnyUploadAuthorization(
+  title: string,
+  now: () => number = () => Math.floor(Date.now() / 1000)
+): Promise<BunnyUploadAuthorization> {
+  const { libraryId, apiKey } = getBunnyUploadEnv()
+
+  const createRes = await fetch(`https://video.bunnycdn.com/library/${libraryId}/videos`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      AccessKey: apiKey,
+    },
+    body: JSON.stringify({ title }),
+  })
+  if (!createRes.ok) {
+    const errorBody = await createRes.text()
+    throw new Error(`Bunny respondio ${createRes.status} al crear el video: ${errorBody}`)
+  }
+  const created = (await createRes.json()) as { guid: string }
+
+  const expirationTime = now() + UPLOAD_AUTHORIZATION_TTL_SECONDS
+  const signature = signBunnyUploadAuthorization(
+    libraryId,
+    apiKey,
+    created.guid,
+    expirationTime
+  )
+
+  return { videoId: created.guid, libraryId, expirationTime, signature }
+}

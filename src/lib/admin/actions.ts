@@ -6,8 +6,12 @@ import { currentUser } from '@clerk/nextjs/server'
 import { assertCurrentUserIsAdmin } from '@/lib/admin/admin-auth'
 import { createProfilesRepo } from '@/lib/repositories/profiles-repo'
 import { createEnrollmentsRepo } from '@/lib/repositories/enrollments-repo'
-
-export type ActionResult = { ok: true } | { ok: false; message: string }
+// NO se re-exporta ActionResult desde aca: un archivo 'use server' trata
+// cualquier export (incluso type-only) como una posible Server Action y
+// Turbopack fallaba al armar la referencia ("Export ActionResult doesn't
+// exist in target module"). Los demas archivos importan el tipo directo
+// desde '@/lib/action-result'.
+import type { ActionResult } from '@/lib/action-result'
 
 const GrantAccessSchema = z.object({
   email: z.string().trim().toLowerCase().email({ error: 'Ingresa un email valido.' }),
@@ -51,17 +55,7 @@ export async function grantAccessAction(formData: FormData): Promise<ActionResul
     const admin = await currentUser()
     const grantedBy = admin?.primaryEmailAddress?.emailAddress ?? 'admin'
 
-    const profilesRepo = createProfilesRepo()
-    let profile = await profilesRepo.findByEmail(email)
-    if (!profile) {
-      const inserted = await profilesRepo.insertProfile({
-        clerkUserId: null,
-        email,
-        fullName: null,
-      })
-      profile = 'conflict' in inserted ? await profilesRepo.findByEmail(email) : inserted
-    }
-    if (!profile) throw new Error('No se pudo resolver el perfil del alumno.')
+    const profile = await createProfilesRepo().findOrCreateByEmail(email)
 
     await createEnrollmentsRepo().grantAccess({
       profileId: profile.id,

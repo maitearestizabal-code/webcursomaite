@@ -1,8 +1,10 @@
 'use client'
 
 import { useActionState } from 'react'
-import type { ActionResult } from '@/lib/admin/actions'
 import type { ReactNode } from 'react'
+import type { ActionResult } from '@/lib/action-result'
+
+export type { ActionResult }
 
 interface ActionFormProps {
   action: (formData: FormData) => Promise<ActionResult>
@@ -17,6 +19,9 @@ const INITIAL_STATE: ActionResult = { ok: true }
  * mensaje de error en la UI (spec, seccion 5.4). useActionState es lo que
  * permite pasar una funcion que retorna datos como `action` de un <form> —
  * un <form action={fn}> plano solo acepta fn: (FormData) => void|Promise<void>.
+ *
+ * Vive fuera de components/admin porque lo usan tanto acciones de admin como
+ * de alumno (ej. progress-actions.ts) — moved from components/admin/action-form.tsx.
  */
 export function ActionForm({ action, className, children }: ActionFormProps) {
   const [state, formAction] = useActionState<ActionResult, FormData>(

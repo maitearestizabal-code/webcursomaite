@@ -1,6 +1,7 @@
 import 'server-only'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import type { ClerkIdentity } from '@/lib/ensure-profile'
+import { resolveVerifiedEmail } from '@/lib/clerk-identity'
 
 /**
  * Auth check "resource-based": Clerk deprecó proteger rutas en el
@@ -17,10 +18,9 @@ export async function requireIdentity(): Promise<ClerkIdentity> {
   }
 
   const user = await currentUser()
-  const email =
-    user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses[0]?.emailAddress
+  const email = resolveVerifiedEmail(user)
   if (!email) {
-    throw new Error('El usuario autenticado no tiene un email principal en Clerk.')
+    throw new Error('El usuario autenticado no tiene un email verificado en Clerk.')
   }
 
   return { clerkUserId: userId, email, fullName: user?.fullName ?? null }

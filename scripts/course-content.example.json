@@ -1,0 +1,20 @@
+{
+  "slug": "maternidad-en-movimiento",
+  "title": "Maternidad en Movimiento",
+  "description": "Programa de entrenamiento prenatal por trimestres.",
+  "modules": [
+    {
+      "title": "Módulo 1 · Bienvenida",
+      "lessons": [
+        { "title": "Lección 1 · Bienvenida al programa", "bunnyVideoId": "REEMPLAZA-CON-UUID-DE-BUNNY" },
+        { "title": "Lección 2 · Cómo usar la plataforma", "bunnyVideoId": "REEMPLAZA-CON-UUID-DE-BUNNY" }
+      ]
+    },
+    {
+      "title": "Módulo 2 · Primer trimestre",
+      "lessons": [
+        { "title": "Lección 1 · Movilidad básica", "bunnyVideoId": "REEMPLAZA-CON-UUID-DE-BUNNY" }
+      ]
+    }
+  ]
+}
