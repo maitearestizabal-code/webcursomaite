@@ -1,18 +1,13 @@
 import type { Metadata, Viewport } from 'next'
-import { Nunito_Sans, Varela_Round } from 'next/font/google'
+import { Manrope } from 'next/font/google'
 import { ClerkProvider } from '@clerk/nextjs'
 import './globals.css'
+import './cinematic.css'
 
-const nunitoSans = Nunito_Sans({
-  variable: '--font-nunito-sans',
+const manrope = Manrope({
+  variable: '--font-manrope',
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-})
-
-const varelaRound = Varela_Round({
-  variable: '--font-varela-round',
-  subsets: ['latin'],
-  weight: '400',
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -46,7 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="es" className={`${nunitoSans.variable} ${varelaRound.variable}`}>
+      <html lang="es" className={manrope.variable}>
         <body>{children}</body>
       </html>
     </ClerkProvider>
