@@ -48,8 +48,8 @@ export function Hero() {
       <motion.div className="hero-copy" style={reducedMotion ? undefined : { y: copyY }}>
         <div className="hero-intro">
           <div className="hero-badge">Programa prenatal · Por trimestres</div>
-          <h1 className="hero-h1">Llega al parto <em>fuerte, ágil y sin miedo:</em> entrenando 20 minutos al día desde tu casa</h1>
-          <p className="hero-sub">Programa de entrenamiento prenatal adaptado a cada trimestre, diseñado especialmente para embarazadas que quieren vivir su maternidad en movimiento.</p>
+          <h1 className="hero-h1">Fuerza que crece <em>contigo.</em></h1>
+          <p className="hero-sub">Entrena 20 minutos al día desde casa con un programa prenatal adaptado a cada trimestre y a tu propio ritmo.</p>
           <div className="hero-ctas">
             <a href="#pricing" className="btn-primary">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
@@ -74,7 +74,7 @@ export function Hero() {
           <motion.div className="hero-spotlight" aria-hidden="true" style={reducedMotion ? undefined : { x: smoothSpotX, y: smoothSpotY }} />
           <span className="hero-photo-index" aria-hidden="true">Maite / 01</span>
         </div>
-        <div className="hero-glass"><span>Maternidad en Movimiento</span><strong>Fuerza que crece<br />contigo</strong></div>
+        <div className="hero-glass"><span>Maternidad en Movimiento</span><strong>Cada trimestre<br />tiene su ritmo</strong></div>
       </div>
     </div>
     <div className="container hero-bottom"><span>Entrenamiento prenatal · Desde casa</span><span>Desliza para descubrir ↓</span></div>
