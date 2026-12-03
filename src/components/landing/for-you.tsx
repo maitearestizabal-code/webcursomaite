@@ -2,14 +2,14 @@ const YES_ITEMS = [
   'Estás embarazada (en cualquier trimestre) y quieres mantenerte activa de forma segura',
   'Quieres llegar al parto fuerte, con herramientas reales y sin miedo',
   'No tienes tiempo para ir al gimnasio y necesitas rutinas cortas desde casa',
-  'Quieres prevenir dolores, diástasis y problemas de suelo pélvico',
+  'Quieres trabajar movilidad, abdomen profundo y suelo pélvico con una rutina adaptada',
   'Buscas una guía profesional confiable en lugar de información contradictoria',
 ]
 
 const NO_ITEMS = [
   'Tu objetivo es perder peso durante el embarazo',
   'Tienes una contraindicación médica para hacer ejercicio (consulta siempre a tu médico)',
-  'Esperas resultados sin ningún compromiso ni constancia',
+  'Buscas una rutina que no requiera práctica regular',
   'Buscas entrenamiento de alta intensidad o competitivo',
 ]
 
@@ -21,7 +21,7 @@ export function ForYou() {
           <div className="tag" style={{ marginBottom: '12px' }}>
             ¿Es para ti?
           </div>
-          <h2 className="section-title">Sé honesta contigo misma</h2>
+          <h2 className="section-title">¿Te sirve este formato de entrenamiento?</h2>
         </div>
 
         <div className="foryou-grid">
@@ -79,7 +79,7 @@ export function ForYou() {
                 <line x1="15" y1="9" x2="9" y2="15" />
                 <line x1="9" y1="9" x2="15" y2="15" />
               </svg>
-              Este programa NO es para ti si…
+              Este programa no es para ti si…
             </div>
             <ul className="foryou-list">
               {NO_ITEMS.map((item) => (
