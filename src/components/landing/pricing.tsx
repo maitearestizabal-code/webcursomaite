@@ -41,7 +41,7 @@ export function Pricing() {
 
           <div className="pricing-card fade-up">
             <div className="pricing-top">
-              <div className="launch">🚀 Oferta de lanzamiento</div>
+              <div className="launch">Oferta de lanzamiento</div>
               <div className="pricing-name">Maternidad en Movimiento</div>
               <div className="pricing-price-row">
                 <div className="price-old">$49 USD</div>

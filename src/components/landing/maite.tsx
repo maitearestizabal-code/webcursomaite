@@ -27,7 +27,7 @@ export function Maite() {
           </div>
           <div className="maite-info fade-up" style={{ transitionDelay: '.12s' }}>
             <div className="tag">Tu entrenadora</div>
-            <h2>Hola, soy Maite Arestizabal</h2>
+            <h2>Maite Arestizabal</h2>
             <p>
               Soy especialista en entrenamiento para el embarazo y el posparto, y también soy
               mamá. Llevo años acompañando a embarazadas a moverse con seguridad, confianza y amor

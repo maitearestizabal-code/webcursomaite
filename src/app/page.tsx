@@ -136,7 +136,7 @@ export default function LandingPage() {
       />
 
       <div className="topbar">
-        🎉 <strong>Oferta de Lanzamiento:</strong> 62% de descuento — solo por tiempo limitado
+        <strong>Oferta de lanzamiento:</strong> 62% de descuento en el programa prenatal
       </div>
 
       <SiteHeader />

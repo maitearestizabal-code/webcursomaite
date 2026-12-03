@@ -67,8 +67,7 @@ export function Modules() {
           </div>
           <h2 className="section-title">4 módulos diseñados para acompañarte</h2>
           <p className="section-sub" style={{ margin: '0 auto' }}>
-            Cada módulo evoluciona con tu embarazo. No es fitness genérico adaptado — es un
-            programa creado desde cero para embarazadas.
+            Comienza con una evaluación inicial y sigue con rutinas organizadas por trimestre.
           </p>
         </div>
 
