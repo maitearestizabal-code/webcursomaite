@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { Manrope } from 'next/font/google'
-import { ClerkProvider } from '@clerk/nextjs'
 import './globals.css'
 import './cinematic.css'
 
@@ -40,10 +39,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <ClerkProvider>
-      <html lang="es" className={manrope.variable}>
-        <body>{children}</body>
-      </html>
-    </ClerkProvider>
+    <html lang="es" className={manrope.variable}>
+      <body>{children}</body>
+    </html>
   )
 }
