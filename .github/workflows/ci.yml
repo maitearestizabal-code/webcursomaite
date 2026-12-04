@@ -1,8 +1,6 @@
 name: CI
 
-# Corre en cada Pull Request y en cada push a main — para que ningun cambio
-# llegue a main (y por lo tanto a produccion, via el deploy automatico de
-# Vercel) sin pasar build + lint + tests.
+# Corre en cada Pull Request y en cada push a main.
 on:
   pull_request:
     branches: [main]
@@ -30,19 +28,3 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          # Valores dummy solo para que el build compile en CI — no son
-          # secretos reales. Las variables de verdad viven en Vercel.
-          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_ci_dummy
-          CLERK_SECRET_KEY: sk_test_ci_dummy
-          NEXT_PUBLIC_CLERK_SIGN_IN_URL: /sign-in
-          NEXT_PUBLIC_CLERK_SIGN_UP_URL: /sign-up
-          NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL: /dashboard
-          NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL: /dashboard
-          NEXT_PUBLIC_SUPABASE_URL: https://ci-dummy.supabase.co
-          SUPABASE_SERVICE_ROLE_KEY: ci-dummy
-          BUNNY_STREAM_LIBRARY_ID: "0"
-          BUNNY_STREAM_TOKEN_AUTH_KEY: ci-dummy
-          BUNNY_STREAM_API_KEY: ci-dummy
-          NEXT_PUBLIC_SITE_URL: https://ci-dummy.example.com
-          ADMIN_EMAIL: ci-dummy@example.com
